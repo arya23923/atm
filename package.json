@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run prebuild && next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx scripts/seed.ts"
+    "lint:fix": "next lint --fix",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf .next node_modules package-lock.json",
+    "prebuild": "tsx scripts/pre-build-check.ts",
+    "pre-check": "tsx scripts/pre-build-check.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",
@@ -19,15 +23,20 @@
     "postcss": "^8.5.14",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "tailwindcss": "^4.3.0"
+    "tailwindcss": "^4.3.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.9",
-    "@types/node": "^20.17.27",
+    "@types/node": "^20.19.41",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@typescript-eslint/eslint-plugin": "^8.59.3",
+    "@typescript-eslint/parser": "^8.59.3",
     "dotenv": "^16.6.1",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.6",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

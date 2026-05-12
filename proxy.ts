@@ -1,29 +1,38 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { verifyToken } from '@/lib/auth';
 
-const protectedPaths = ['/dashboard', '/transaction', '/history'];
-
-export async function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
+export function proxy(request: NextRequest) {
+  // Security headers
+  const headers = new Headers();
   
-  if (protectedPaths.some(p => path.startsWith(p))) {
-    const token = request.cookies.get('atm_token')?.value;
-    
-    if (!token) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
-    
-    const isValid = await verifyToken(token);
-    
-    if (!isValid) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
-  }
+  // Prevent XSS attacks
+  headers.set('X-XSS-Protection', '1; mode=block');
   
-  return NextResponse.next();
+  // Prevent MIME type sniffing
+  headers.set('X-Content-Type-Options', 'nosniff');
+  
+  // Frame protection (prevent clickjacking)
+  headers.set('X-Frame-Options', 'DENY');
+  
+  // Referrer policy
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  
+  // Content Security Policy
+  headers.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
+  );
+  
+  const response = NextResponse.next();
+  
+  // Apply headers
+  headers.forEach((value, key) => {
+    response.headers.set(key, value);
+  });
+  
+  return response;
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/transaction/:path*', '/history/:path*']
+  matcher: '/((?!api/seed|_next/static|_next/image|favicon.ico).*)',
 };
