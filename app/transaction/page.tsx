@@ -60,26 +60,38 @@ export default function TransactionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="container mx-auto max-w-md">
+    <div className="min-h-screen bg-gray-100">
+      <div className="bg-white shadow-lg">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-gray-800">ATM Simulator</h1>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+      
+      <div className="container mx-auto max-w-md p-6">
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <h2 className="text-2xl font-bold mb-6 text-center">Transaction</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center text-black">Transaction</h2>
           
           <div className="mb-6 p-4 bg-gray-100 rounded">
             <p className="text-gray-600">Current Balance</p>
-            <p className="text-2xl font-bold">${balance.toFixed(2)}</p>
+            <p className="text-2xl font-bold text-gray-700">${balance.toFixed(2)}</p>
           </div>
 
           <div className="flex gap-4 mb-6">
             <button
               onClick={() => setType('deposit')}
-              className={`flex-1 p-3 rounded ${type === 'deposit' ? 'bg-green-600 text-white' : 'bg-gray-200'}`}
+              className={`flex-1 p-3 rounded ${type === 'deposit' ? 'bg-green-600 text-white' : 'bg-gray-200 text-black'}`}
             >
               Deposit
             </button>
             <button
               onClick={() => setType('withdraw')}
-              className={`flex-1 p-3 rounded ${type === 'withdraw' ? 'bg-red-600 text-white' : 'bg-gray-200'}`}
+              className={`flex-1 p-3 rounded ${type === 'withdraw' ? 'bg-red-600 text-white' : 'bg-gray-200 text-black'}`}
             >
               Withdraw
             </button>
@@ -93,7 +105,7 @@ export default function TransactionPage() {
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full p-3 border rounded-lg text-center text-2xl"
+                className="w-full p-3 border rounded-lg text-center text-2xl text-gray-500"
                 placeholder="0.00"
                 required
               />

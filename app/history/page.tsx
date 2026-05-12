@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface Transaction {
   _id: string;
@@ -13,6 +14,7 @@ interface Transaction {
 export default function HistoryPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     fetchTransactions();
@@ -31,15 +33,29 @@ export default function HistoryPage() {
   };
 
   if (loading) {
-    return <div className="min-h-screen bg-gray-100 flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-xl">Loading...</div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="container mx-auto max-w-4xl">
+    <div className="min-h-screen bg-gray-100 text-gray-700">
+      <div className="bg-white shadow-lg">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-gray-800">Transaction History</h1>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+      
+      <div className="container mx-auto max-w-4xl p-6">
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <h2 className="text-2xl font-bold mb-6">Transaction History</h2>
-          
           {transactions.length === 0 ? (
             <p className="text-gray-500 text-center">No transactions yet</p>
           ) : (

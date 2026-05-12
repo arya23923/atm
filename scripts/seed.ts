@@ -3,13 +3,12 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import User from '../lib/models/User';
+import Transaction from '../lib/models/Transaction';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 dotenv.config({ path: join(__dirname, '../.env.local') });
-
-import User from '../lib/models/User.js';
-import Transaction from '../lib/models/Transaction.js';
 
 async function seed() {
   try {
@@ -45,7 +44,7 @@ async function seed() {
     
     process.exit(0);
   } catch (error) {
-    console.error('Seeding failed:', error.message);
+    console.error('Seeding failed:', error);
     process.exit(1);
   }
 }

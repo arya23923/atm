@@ -36,34 +36,45 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-96">
-        <h2 className="text-2xl font-bold mb-6 text-center">ATM Login</h2>
+    <div className="min-h-screen bg-gray-200 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">ATM</h1>
+          <p className="text-gray-600">Enter your 4-digit PIN to continue</p>
+        </div>
+        
         <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Enter 4-digit PIN</label>
+          <div className="mb-6">
             <input
               type="password"
               maxLength={4}
               pattern="\d{4}"
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-              className="w-full p-3 border rounded-lg text-center text-2xl"
-              placeholder="****"
+              className="w-full p-4 text-center text-gray-700 text-3xl border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+              placeholder="••••"
+              autoFocus
               required
             />
           </div>
-          {error && <div className="text-red-500 mb-4 text-center">{error}</div>}
+          
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-center">
+              {error}
+            </div>
+          )}
+          
           <button
             type="submit"
             disabled={loading || pin.length !== 4}
-            className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+            className="w-full bg-blue-600 text-white p-4 rounded-lg font-semibold hover:bg-blue-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             {loading ? 'Verifying...' : 'Login'}
           </button>
         </form>
-        <div className="mt-4 text-center text-sm text-gray-600">
-          <p>Demo PIN: 1234</p>
+        
+        <div className="mt-6 text-center text-sm text-gray-500">
+          <p>Demo PIN: <span className="font-mono font-bold">1234</span></p>
         </div>
       </div>
     </div>

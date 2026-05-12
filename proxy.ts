@@ -4,7 +4,7 @@ import { verifyToken } from '@/lib/auth';
 
 const protectedPaths = ['/dashboard', '/transaction', '/history'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   
   if (protectedPaths.some(p => path.startsWith(p))) {
