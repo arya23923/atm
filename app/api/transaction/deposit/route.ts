@@ -3,25 +3,26 @@ import { connectDB } from '@/lib/db';
 import User from '@/lib/models/User';
 import Transaction from '@/lib/models/Transaction';
 import { getSession } from '@/lib/auth';
+import { handleError, AppError } from '@/lib/error-handler';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      throw new AppError(401, 'Unauthorized');
     }
     
     await connectDB();
     const { amount } = await req.json();
     
     if (amount <= 0) {
-      return NextResponse.json({ error: 'Invalid amount' }, { status: 400 });
+      throw new AppError(400, 'Invalid amount');
     }
     
     const user = await User.findById(session.userId);
     
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      throw new AppError(404, 'User not found');
     }
     
     const newBalance = user.balance + amount;
@@ -41,6 +42,6 @@ export async function POST(req: NextRequest) {
       message: `Deposited $${amount} successfully`
     });
   } catch (error) {
-    return NextResponse.json({ error: 'Transaction failed' }, { status: 500 });
+    return handleError(error);
   }
 }

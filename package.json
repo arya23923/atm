@@ -5,14 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run prebuild && next build",
-    "start": "next start",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
-    "type-check": "tsc --noEmit",
-    "clean": "rm -rf .next node_modules package-lock.json",
     "prebuild": "tsx scripts/pre-build-check.ts",
-    "pre-check": "tsx scripts/pre-build-check.ts"
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint .",
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",

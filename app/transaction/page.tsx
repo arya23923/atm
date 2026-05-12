@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function TransactionPage() {
@@ -12,15 +12,27 @@ export default function TransactionPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    fetchBalance();
-  }, []);
-
-  const fetchBalance = async () => {
+  const fetchBalance = useCallback(async () => {
     const res = await fetch('/api/account/me');
     const data = await res.json();
     if (res.ok) setBalance(data.balance);
-  };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    
+    const loadBalance = async () => {
+      if (isMounted) {
+        await fetchBalance();
+      }
+    };
+    
+    loadBalance();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchBalance]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +64,7 @@ export default function TransactionPage() {
       } else {
         setError(data.error);
       }
-    } catch (err) {
+    } catch (_err) {
       setError('Transaction failed');
     } finally {
       setLoading(false);
@@ -75,23 +87,23 @@ export default function TransactionPage() {
       
       <div className="container mx-auto max-w-md p-6">
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <h2 className="text-2xl font-bold mb-6 text-center text-black">Transaction</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center">Transaction</h2>
           
           <div className="mb-6 p-4 bg-gray-100 rounded">
             <p className="text-gray-600">Current Balance</p>
-            <p className="text-2xl font-bold text-gray-700">${balance.toFixed(2)}</p>
+            <p className="text-2xl font-bold">${balance.toFixed(2)}</p>
           </div>
 
           <div className="flex gap-4 mb-6">
             <button
               onClick={() => setType('deposit')}
-              className={`flex-1 p-3 rounded ${type === 'deposit' ? 'bg-green-600 text-white' : 'bg-gray-200 text-black'}`}
+              className={`flex-1 p-3 rounded ${type === 'deposit' ? 'bg-green-600 text-white' : 'bg-gray-200'}`}
             >
               Deposit
             </button>
             <button
               onClick={() => setType('withdraw')}
-              className={`flex-1 p-3 rounded ${type === 'withdraw' ? 'bg-red-600 text-white' : 'bg-gray-200 text-black'}`}
+              className={`flex-1 p-3 rounded ${type === 'withdraw' ? 'bg-red-600 text-white' : 'bg-gray-200'}`}
             >
               Withdraw
             </button>
@@ -105,7 +117,7 @@ export default function TransactionPage() {
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full p-3 border rounded-lg text-center text-2xl text-gray-500"
+                className="w-full p-3 border rounded-lg text-center text-2xl"
                 placeholder="0.00"
                 required
               />

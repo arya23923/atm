@@ -1,24 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import User from '@/lib/models/User';
 import { getSession } from '@/lib/auth';
+import { handleError, AppError } from '@/lib/error-handler';
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+// Remove unused parameters completely since we use session
+export async function GET() {
   try {
     const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!session || typeof session === 'string' || !session.userId) {
+      throw new AppError(401, 'Unauthorized');
     }
     
     await connectDB();
     const user = await User.findById(session.userId).select('-pin');
     
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      throw new AppError(404, 'User not found');
     }
     
-    return NextResponse.json(user);
+    return NextResponse.json({
+      id: user._id,
+      accountNumber: user.accountNumber,
+      accountHolder: user.accountHolder,
+      balance: user.balance
+    });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch account' }, { status: 500 });
+    return handleError(error);
   }
 }

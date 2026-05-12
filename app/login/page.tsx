@@ -30,7 +30,7 @@ export default function LoginPage() {
       } else {
         setError(data.error || 'Invalid Account Number or PIN');
       }
-    } catch (err) {
+    } catch {
       setError('Login failed. Please try again.');
     } finally {
       setLoading(false);

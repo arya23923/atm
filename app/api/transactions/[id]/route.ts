@@ -1,13 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import Transaction from '@/lib/models/Transaction';
 import { getSession } from '@/lib/auth';
+import { handleError, AppError } from '@/lib/error-handler';
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+// Remove unused parameters completely since we use session
+export async function GET() {
   try {
     const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!session || typeof session === 'string' || !session.userId) {
+      throw new AppError(401, 'Unauthorized');
     }
     
     await connectDB();
@@ -17,6 +19,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     
     return NextResponse.json(transactions);
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch transactions' }, { status: 500 });
+    return handleError(error);
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface Transaction {
@@ -16,11 +16,7 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
-
-  const fetchTransactions = async () => {
+  const fetchTransactions = useCallback(async () => {
     try {
       const res = await fetch('/api/transactions/me');
       const data = await res.json();
@@ -30,7 +26,23 @@ export default function HistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    
+    const loadData = async () => {
+      if (isMounted) {
+        await fetchTransactions();
+      }
+    };
+    
+    loadData();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchTransactions]);
 
   if (loading) {
     return (
@@ -41,7 +53,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-gray-700">
+    <div className="min-h-screen bg-gray-100">
       <div className="bg-white shadow-lg">
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-800">Transaction History</h1>
@@ -70,18 +82,18 @@ export default function HistoryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((tx) => (
-                    <tr key={tx._id} className="border-t">
-                      <td className="p-3">{new Date(tx.date).toLocaleString()}</td>
+                  {transactions.map((transaction: Transaction) => (
+                    <tr key={transaction._id} className="border-t">
+                      <td className="p-3">{new Date(transaction.date).toLocaleString()}</td>
                       <td className="p-3">
                         <span className={`px-2 py-1 rounded text-sm ${
-                          tx.type === 'deposit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          transaction.type === 'deposit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                         }`}>
-                          {tx.type.toUpperCase()}
+                          {transaction.type.toUpperCase()}
                         </span>
                       </td>
-                      <td className="p-3 text-right">${tx.amount.toFixed(2)}</td>
-                      <td className="p-3 text-right">${tx.balance.toFixed(2)}</td>
+                      <td className="p-3 text-right">${transaction.amount.toFixed(2)}</td>
+                      <td className="p-3 text-right">${transaction.balance.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
