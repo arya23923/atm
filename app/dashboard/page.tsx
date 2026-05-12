@@ -83,10 +83,10 @@ export default function DashboardPage() {
       
       <div className="container mx-auto p-6">
         <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
-          <h2 className="text-3xl font-bold mb-4">Welcome, {account?.accountHolder}!</h2>
+          <h2 className="text-3xl font-bold text-gray-700 mb-4">Welcome, {account?.accountHolder}!</h2>
           <div className="bg-gray-100 p-4 rounded-lg mb-4">
             <p className="text-gray-600">Account Number</p>
-            <p className="text-xl font-mono font-bold">{account?.accountNumber}</p>
+            <p className="text-xl font-mono font-bold text-gray-700">{account?.accountNumber}</p>
           </div>
           <div className="bg-green-100 p-6 rounded-lg">
             <p className="text-gray-600">Current Balance</p>
